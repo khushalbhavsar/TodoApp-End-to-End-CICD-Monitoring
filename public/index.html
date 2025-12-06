@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TODO Node App</title>
+    <!-- Nice font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+    <meta name="description" content="Simple TODO app demo">
+</head>
+
+<body>
+    <main class="app-container">
+        <header class="app-header">
+            <div>
+                <h1>Checklist</h1>
+                <p class="subtitle">A lightweight in-memory TODO app</p>
+            </div>
+            <div class="stats">
+                <span id="count">0</span>
+                <button id="clearAll" class="ghost">Clear all</button>
+            </div>
+        </header>
+
+        <section class="adder">
+            <input id="todoText" placeholder="What would you like to do?" aria-label="New todo" />
+            <button id="addBtn" class="primary">Add</button>
+        </section>
+
+        <section>
+            <ul id="list" class="todo-list"></ul>
+            <p id="empty" class="empty">No todos yet — add one above.</p>
+        </section>
+    </main>
+
+    <script src="/app.js"></script>
+</body>
+
+</html>
