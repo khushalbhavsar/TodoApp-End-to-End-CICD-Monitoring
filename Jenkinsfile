@@ -5,7 +5,7 @@ pipeline {
         DOCKER_IMAGE = "todoapp-nodejs"
         DOCKER_TAG = "${BUILD_NUMBER}"
         REGISTRY_CREDENTIALS = "docker-hub-cred"
-        GIT_CREDENTIALS = "ba04e7bf-4074-412d-b1cf-c282fe6709d1"
+        GIT_CREDENTIALS = "github-token-cred"
         GIT_REPO = "https://github.com/khushalbhavsar/TodoApp-End-to-End-CICD-Monitoring.git"
         GIT_BRANCH = "main"
         K8S_NAMESPACE = "todoapp"
