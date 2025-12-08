@@ -5,24 +5,12 @@ pipeline {
         DOCKER_IMAGE = "todoapp-nodejs"
         DOCKER_TAG = "${BUILD_NUMBER}"
         REGISTRY_CREDENTIALS = "docker-hub-cred"
-        GIT_CREDENTIALS = "ba04e7bf-4074-412d-b1cf-c282fe6709d1" // Your GitHub token credential ID
-        GIT_REPO = "https://github.com/khushalbhavsar/Todoapp-nodejs-devops-pipeline.git"
-        GIT_BRANCH = "main"
         K8S_NAMESPACE = "todoapp"
         K8S_DEPLOYMENT = "todoapp-deployment"
         DEPLOY_TARGET = "docker-compose" // Options: "docker" or "k8s"
     }
     
     stages {
-        stage("Code Clone") {
-            steps {
-                echo "🔄 Cloning repository from GitHub..."
-                git url: "${GIT_REPO}", 
-                    branch: "${GIT_BRANCH}",
-                    credentialsId: "${GIT_CREDENTIALS}"
-            }
-        }
-        
         stage('SonarQube Analysis') {
             environment {
                 scannerHome = tool 'sonar-scanner'
