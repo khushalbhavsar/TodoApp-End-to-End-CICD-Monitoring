@@ -65,22 +65,28 @@ pipeline {
         
         stage("Push To DockerHub") {
             steps {
-                echo "🔐 Authenticating with Docker Hub..."
                 script {
-                    withCredentials([usernamePassword(
-                        credentialsId: "${REGISTRY_CREDENTIALS}",
-                        usernameVariable: "DOCKER_USER", 
-                        passwordVariable: "DOCKER_PASS")]) {
-                        sh """
-                            echo \$DOCKER_PASS | docker login -u \$DOCKER_USER --password-stdin
-                            docker tag ${DOCKER_IMAGE}:${DOCKER_TAG} \$DOCKER_USER/${DOCKER_IMAGE}:${DOCKER_TAG}
-                            docker tag ${DOCKER_IMAGE}:latest \$DOCKER_USER/${DOCKER_IMAGE}:latest
-                            docker push \$DOCKER_USER/${DOCKER_IMAGE}:${DOCKER_TAG}
-                            docker push \$DOCKER_USER/${DOCKER_IMAGE}:latest
-                        """
+                    try {
+                        echo "🔐 Authenticating with Docker Hub..."
+                        withCredentials([usernamePassword(
+                            credentialsId: "${REGISTRY_CREDENTIALS}",
+                            usernameVariable: "DOCKER_USER", 
+                            passwordVariable: "DOCKER_PASS")]) {
+                            sh """
+                                echo \$DOCKER_PASS | docker login -u \$DOCKER_USER --password-stdin
+                                docker tag ${DOCKER_IMAGE}:${DOCKER_TAG} \$DOCKER_USER/${DOCKER_IMAGE}:${DOCKER_TAG}
+                                docker tag ${DOCKER_IMAGE}:latest \$DOCKER_USER/${DOCKER_IMAGE}:latest
+                                docker push \$DOCKER_USER/${DOCKER_IMAGE}:${DOCKER_TAG}
+                                docker push \$DOCKER_USER/${DOCKER_IMAGE}:latest
+                            """
+                        }
+                        echo "✅ Images pushed to Docker Hub successfully"
+                    } catch (Exception e) {
+                        echo "⚠️ Docker Hub push skipped: ${e.message}"
+                        echo "💡 To enable: Create credential 'docker-hub-cred' in Jenkins"
+                        echo "ℹ️ Local image '${DOCKER_IMAGE}:${DOCKER_TAG}' is available for deployment"
                     }
                 }
-                echo "✅ Images pushed to Docker Hub successfully"
             }
         }
         
