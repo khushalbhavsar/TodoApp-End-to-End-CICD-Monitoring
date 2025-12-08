@@ -21,6 +21,7 @@ pipeline {
                         withCredentials([string(credentialsId: "${SONARQUBE_CREDENTIALS}", variable: 'SONAR_TOKEN')]) {
                             sh """
                                 docker run --rm \
+                                    --network host \
                                     -e SONAR_HOST_URL="${SONARQUBE_HOST}" \
                                     -e SONAR_TOKEN="\$SONAR_TOKEN" \
                                     -v "${WORKSPACE}:/usr/src" \
@@ -29,15 +30,16 @@ pipeline {
                                     -Dsonar.projectName='TodoApp Node.js Pipeline' \
                                     -Dsonar.projectVersion=1.0 \
                                     -Dsonar.sources=. \
-                                    -Dsonar.exclusions='**/node_modules/**,**/coverage/**,**/k8s/**,**/*.md' \
-                                    -Dsonar.language=js \
+                                    -Dsonar.exclusions='**/node_modules/**,**/coverage/**,**/k8s/**,**/*.md,**/grafana/**' \
+                                    -Dsonar.javascript.file.suffixes=.js \
                                     -Dsonar.sourceEncoding=UTF-8
                             """
                         }
                         echo "✅ SonarQube analysis completed"
                     } catch (Exception e) {
                         echo "⚠️ SonarQube analysis skipped: ${e.message}"
-                        echo "💡 To enable: Create credential 'sonarqube-token' in Jenkins"
+                        echo "💡 Check: 1) SonarQube server is running 2) Credential 'sonarqube-token' exists"
+                        echo "ℹ️ SonarQube URL: ${SONARQUBE_HOST}"
                     }
                 }
             }
