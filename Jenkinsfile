@@ -5,8 +5,10 @@ pipeline {
         DOCKER_IMAGE = "todoapp-nodejs"
         DOCKER_TAG = "${BUILD_NUMBER}"
         REGISTRY_CREDENTIALS = "docker-hub-cred"
+        GIT_CREDENTIALS = "github-token-cred"
         GIT_REPO = "https://github.com/khushalbhavsar/TodoApp-End-to-End-CICD-Monitoring.git"
         GIT_BRANCH = "main"
+        SONARQUBE_CREDENTIALS = "sonarqube-token"
         K8S_NAMESPACE = "todoapp"
         K8S_DEPLOYMENT = "todoapp-deployment"
         DEPLOY_TARGET = "docker-compose" // Options: "docker" or "k8s"
@@ -16,7 +18,9 @@ pipeline {
         stage("Code Clone") {
             steps {
                 echo "🔄 Cloning repository from GitHub..."
-                git url: "${GIT_REPO}", branch: "${GIT_BRANCH}"
+                git url: "${GIT_REPO}", 
+                    branch: "${GIT_BRANCH}",
+                    credentialsId: "${GIT_CREDENTIALS}"
             }
         }
         
@@ -26,19 +30,21 @@ pipeline {
             }
             steps {
                 echo "🔍 Running SonarQube code analysis..."
-                withSonarQubeEnv('My-SonarQube') {
-                    sh """
-                        ${scannerHome}/bin/sonar-scanner \
-                        -Dsonar.projectKey=todoapp-nodejs \
-                        -Dsonar.projectName='TodoApp Node.js Pipeline' \
-                        -Dsonar.projectVersion=1.0 \
-                        -Dsonar.sources=. \
-                        -Dsonar.exclusions='**/node_modules/**,**/coverage/**,**/k8s/**,**/*.md' \
-                        -Dsonar.language=js \
-                        -Dsonar.sourceEncoding=UTF-8 \
-                        -Dsonar.host.url=http://18.234.77.237:9000 \
-                        -Dsonar.token=sqp_bd71f2cf264602fd3bebd942870935cfdc85fee6
-                    """
+                withCredentials([string(credentialsId: "${SONARQUBE_CREDENTIALS}", variable: 'SONAR_TOKEN')]) {
+                    withSonarQubeEnv('My-SonarQube') {
+                        sh """
+                            ${scannerHome}/bin/sonar-scanner \
+                            -Dsonar.projectKey=todoapp-nodejs \
+                            -Dsonar.projectName='TodoApp Node.js Pipeline' \
+                            -Dsonar.projectVersion=1.0 \
+                            -Dsonar.sources=. \
+                            -Dsonar.exclusions='**/node_modules/**,**/coverage/**,**/k8s/**,**/*.md' \
+                            -Dsonar.language=js \
+                            -Dsonar.sourceEncoding=UTF-8 \
+                            -Dsonar.host.url=http://18.234.77.237:9000 \
+                            -Dsonar.token=\$SONAR_TOKEN
+                        """
+                    }
                 }
                 echo "✅ SonarQube analysis completed"
             }
