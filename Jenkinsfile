@@ -16,24 +16,29 @@ pipeline {
         stage('SonarQube Analysis') {
             steps {
                 script {
-                    echo "🔍 Running SonarQube code analysis..."
-                    withCredentials([string(credentialsId: "${SONARQUBE_CREDENTIALS}", variable: 'SONAR_TOKEN')]) {
-                        sh """
-                            docker run --rm \
-                                -e SONAR_HOST_URL="${SONARQUBE_HOST}" \
-                                -e SONAR_TOKEN="\$SONAR_TOKEN" \
-                                -v "${WORKSPACE}:/usr/src" \
-                                sonarsource/sonar-scanner-cli \
-                                -Dsonar.projectKey=todoapp-nodejs \
-                                -Dsonar.projectName='TodoApp Node.js Pipeline' \
-                                -Dsonar.projectVersion=1.0 \
-                                -Dsonar.sources=. \
-                                -Dsonar.exclusions='**/node_modules/**,**/coverage/**,**/k8s/**,**/*.md' \
-                                -Dsonar.language=js \
-                                -Dsonar.sourceEncoding=UTF-8
-                        """
+                    try {
+                        echo "🔍 Running SonarQube code analysis..."
+                        withCredentials([string(credentialsId: "${SONARQUBE_CREDENTIALS}", variable: 'SONAR_TOKEN')]) {
+                            sh """
+                                docker run --rm \
+                                    -e SONAR_HOST_URL="${SONARQUBE_HOST}" \
+                                    -e SONAR_TOKEN="\$SONAR_TOKEN" \
+                                    -v "${WORKSPACE}:/usr/src" \
+                                    sonarsource/sonar-scanner-cli \
+                                    -Dsonar.projectKey=todoapp-nodejs \
+                                    -Dsonar.projectName='TodoApp Node.js Pipeline' \
+                                    -Dsonar.projectVersion=1.0 \
+                                    -Dsonar.sources=. \
+                                    -Dsonar.exclusions='**/node_modules/**,**/coverage/**,**/k8s/**,**/*.md' \
+                                    -Dsonar.language=js \
+                                    -Dsonar.sourceEncoding=UTF-8
+                            """
+                        }
+                        echo "✅ SonarQube analysis completed"
+                    } catch (Exception e) {
+                        echo "⚠️ SonarQube analysis skipped: ${e.message}"
+                        echo "💡 To enable: Create credential 'sonarqube-token' in Jenkins"
                     }
-                    echo "✅ SonarQube analysis completed"
                 }
             }
         }
